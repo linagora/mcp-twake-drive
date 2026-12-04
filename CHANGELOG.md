@@ -4,6 +4,9 @@ All notable changes to mcp-twake-drive are documented here. The format follows [
 
 ## [Unreleased]
 
+### Changed
+- cozy-client and cozy-stack-client 62.5.0 (were 61): their breaking changes concern React Native apps only; they raise the lodash, qs, pouchdb and node-fetch floors for security advisories and resolve the refs of old file versions.
+
 ## [0.5.0] - 2026-11-20
 
 ### Added
