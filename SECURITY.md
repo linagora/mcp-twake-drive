@@ -8,8 +8,7 @@ Security fixes are released for the latest minor version.
 
 | Version | Supported |
 |---|---|
-| 0.2.x | ✅ |
-| 0.1.x | ❌ |
+| 0.5.x | ✅ |
 | older | ❌ |
 
 ## Reporting a vulnerability

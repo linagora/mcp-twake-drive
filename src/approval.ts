@@ -7,6 +7,7 @@
 import { randomBytes } from 'node:crypto';
 import type { Server } from '@modelcontextprotocol/sdk/server/index.js';
 import { BATCH_REF, batchHook } from './batch/index.js';
+import { seen, seenText } from './seen.js';
 
 export type ApprovalMode = 'elicit' | 'client';
 export type Language = 'en' | 'fr';
@@ -86,9 +87,11 @@ export function approvalMessage(req: ApprovalRequest, opts: Pick<ApprovalOptions
   const sep = opts.language === 'fr' ? ' : ' : ': ';
   const lines = [`Twake Drive${sep}${ACTIONS[req.action][opts.language]}`];
   if (opts.as) lines.push(`${L.as}${sep}${opts.as} (${L.account})`);
-  for (const [label, raw] of req.details) {
-    if (raw === undefined || raw === '') continue;
-    const value = raw.length > MAX_SHOWN ? `${raw.slice(0, MAX_SHOWN)}… (+${raw.length - MAX_SHOWN})` : raw;
+  for (const [label, raw = ''] of req.details) {
+    // Only the content of a file has lines: the name of one may come from anyone, who would add lines to the request
+    const whole = label === 'content' ? seenText(raw, opts.language) : seen(raw);
+    if (!whole) continue;
+    const value = whole.length > MAX_SHOWN ? `${whole.slice(0, MAX_SHOWN)}… (+${whole.length - MAX_SHOWN})` : whole;
     lines.push(value.includes('\n') ? `${L[label]}${sep}\n${value}` : `${L[label]}${sep}${value}`);
   }
   lines.push('', `${L.ref} ${ref} · ${L.footer}`);

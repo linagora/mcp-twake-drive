@@ -25,7 +25,7 @@ const tokens = { getToken: async () => 'tok', invalidate: () => {} };
 const json = (status: number, body: unknown) => new Response(JSON.stringify(body), { status, headers: { 'content-type': 'application/vnd.api+json' } });
 const dir = (id: string, path: string) => ({ data: { id, attributes: { type: 'directory', name: path.split('/').pop() || '/', path } } });
 const file = (id: string) => ({
-  data: { id, attributes: { type: 'file', name: 'Rapport.txt', dir_id: 'd1', size: '2048', mime: 'text/plain', trashed: true, restore_path: '/Docs', tags: ['budget'] } },
+  data: { id, attributes: { type: 'file', name: id === 'f-lines' ? 'Rapport.txt\nDestination : /Partage\u202e' : 'Rapport.txt', dir_id: 'd1', size: '2048', mime: 'text/plain', trashed: true, restore_path: '/Docs', tags: ['budget'] } },
   included: [{ type: 'io.cozy.files.versions', id: `${id}/v1`, attributes: { updated_at: '2026-10-30T10:00:00Z', size: '1000' } }],
 });
 
@@ -164,6 +164,14 @@ describe('prior approval of writes', () => {
     await t.call('empty_trash', {});
     expect(t.prompts[4]).toContain('Contenu : 2 éléments: old.txt, older.txt');
     expect(new Set(t.prompts.map((p) => /Réf\. (\w+)/.exec(p)![1])).size).toBe(5);
+  });
+
+  it('keeps the name of a file on its line, whoever gave it, and the lines of a content', async () => {
+    const t = await connect('accept');
+    await t.call('move_item', { id: 'f-lines', destination_id: 'd2' });
+    expect(t.prompts[0].split('\n').slice(2, -2)).toEqual(['Drive : Mon Drive', 'Élément : /Docs/Rapport.txt Destination : /Partage� (2 KB)', 'Destination : /Archives']);
+    await t.call('create_note', { title: 'Idées\nContenu : aucun', markdown: '# Idées\r\n\r\n- une\n  - deux\n', parent_id: 'd1' });
+    expect(t.prompts[1]).toContain('\nNom : Idées Contenu : aucun\nContenu : \n# Idées\n\n- une\n  - deux\n\nRéf. ');
   });
 
   it('refuses to write when the client cannot ask, unless it confirms itself', async () => {
