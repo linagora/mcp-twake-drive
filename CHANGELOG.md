@@ -4,9 +4,14 @@ All notable changes to mcp-twake-drive are documented here. The format follows [
 
 ## [Unreleased]
 
+## [0.5.2] - 2027-01-02
+
 ### Security
 - A name stays on its line in an approval prompt, which tells the characters that do not show or that turn the text around them, as `�`. In a shared drive, the name of a file or a folder comes from other people: `facture<U+202E>fdp.exe<U+202C>` could show as `factureexe.pdf`.
 - The long blanks that would push the rest of a content out of sight are told too.
+
+### Changed
+- cozy-client and cozy-stack-client 65.2.2 (were 62.5.0): their breaking changes concern models this server does not use.
 
 ## [0.5.1] - 2026-12-04
 
